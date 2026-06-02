@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <h2>Your Tasks</h2>
+        {% if tasks %}
+            <div class="list-group mt-3">
+                {% for task in tasks %}
+                    <div class="list-group-item d-flex justify-content-between align-items-center {% if task.completed %}list-group-item-success{% endif %}">
+                        <div>
+                            <h5 class="mb-1 {% if task.completed %}text-decoration-line-through{% endif %}">{{ task.title }}</h5>
+                            <small class="text-muted">Due: {{ task.deadline.strftime('%b %d, %Y') }} | {{ task.category }}</small>
+                        </div>
+                        <div>
+                            <a href="{{ url_for('toggle_task', task_id=task.id) }}" class="btn btn-sm btn-outline-secondary me-2">
+                                {% if task.completed %}Undo{% else %}Done{% endif %}
+                            </a>
+                            <a href="{{ url_for('delete_task', task_id=task.id) }}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this task?')">Delete</a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-muted mt-3">No tasks yet. Add one above!</p>
+        {% endif %}
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>Add New Task</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('add_task') }}">
+                    {{ form.hidden_tag() }}
+                    <div class="mb-3">
+                        {{ form.title.label(class="form-label") }}
+                        {{ form.title(class="form-control") }}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.deadline.label(class="form-label") }}
+                        {{ form.deadline(class="form-control", type="date") }}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.category.label(class="form-label") }}
+                        {{ form.category(class="form-select") }}
+                    </div>
+                    {{ form.submit(class="btn btn-primary w-100") }}
+                </form>
+            </div>
+        </div>
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5>Ask Cerebras</h5>
+            </div>
+            <div class="card-body">
+                <form id="askForm">
+                    <div class="mb-3">
+                        <textarea class="form-control" id="question" rows="2" placeholder="e.g., When should I start the final project?"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-secondary w-100">Ask</button>
+                </form>
+                <div id="responseArea" class="mt-3"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
