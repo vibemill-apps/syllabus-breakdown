@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Week-by-Week Calendar</h2>
+{% if weeks %}
+    {% for week_start, tasks in weeks.items() %}
+        <div class="card mt-3">
+            <div class="card-header">
+                <strong>Week of {{ week_start }}</strong>
+            </div>
+            <ul class="list-group list-group-flush">
+                {% for task in tasks %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        {{ task.title }}
+                        <span class="badge bg-primary rounded-pill">{{ task.deadline.strftime('%b %d') }}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endfor %}
+{% else %}
+    <p class="text-muted">No tasks scheduled.</p>
+{% endif %}
+<a href="{{ url_for('index') }}" class="btn btn-outline-secondary mt-3">Back to Tasks</a>
+{% endblock %}
